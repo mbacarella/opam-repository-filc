@@ -3,9 +3,6 @@
 An opam overlay for OCaml on [Fil-C](https://fil-c.org): the compiler package
 and the shims needed to get popular libraries building.
 
-Add it in front of the default opam repository. It only overrides what it has
-to; everything else comes from the default repository unchanged.
-
 ## Use
 
 Install a Fil-C release that includes OCaml (for example in `/opt/fil`), and
