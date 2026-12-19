@@ -1,0 +1,37 @@
+opam-version: "2.0"
+synopsis: "OCaml 5.5.2 from a Fil-C release (system compiler, from outside of opam)"
+description: """\
+Uses the OCaml that a Fil-C release installs (for example in /opt/fil), found
+on PATH. That OCaml is built with Fil-C, a memory-safe implementation of C:
+bytecode runs on a Fil-C ocamlrun, and ocamlopt compiles through LLVM with
+Fil-C. C stubs of other packages are compiled with Fil-C too."""
+maintainer: "Michael Bacarella"
+authors: "Xavier Leroy and many contributors"
+license: "LGPL-2.1-or-later WITH OCaml-LGPL-linking-exception"
+homepage: "https://fil-c.org"
+depends: [
+  "ocaml" {= "5.5.2" & post}
+  "base-unix" {post}
+  "base-bigarray" {post}
+  "base-threads" {post}
+  "base-domains" {post}
+  "base-nnp" {post}
+  "base-effects" {post}
+]
+conflict-class: "ocaml-core-compiler"
+# The overlay is authoritative for the packages it patches: with this
+# compiler only the patched versions can be chosen. Everything else
+# comes from the default repository unchanged.
+conflicts: [
+  "dune" {!= "3.25.0"}
+  "lwt" {!= "6.1.4"}
+  "base" {!= "v0.17.3"}
+]
+available: sys-ocaml-version = "5.5.2" & os = "linux"
+flags: compiler
+# Stub libraries of packages go to the switch, but the compiler's ld.conf is
+# outside of it and not ours to edit: tell ocamlrun where they are.
+setenv: [CAML_LD_LIBRARY_PATH += "%{lib}%/stublibs"]
+build: ["ocaml" "gen_ocaml_config.ml"]
+substs: "gen_ocaml_config.ml"
+extra-files: [["gen_ocaml_config.ml.in" "sha256=876e0584d52965e45900bfdc7194985ab9ba1b437a847489ebc1a1758fc16efb"]]

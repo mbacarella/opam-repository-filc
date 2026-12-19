@@ -1,0 +1,44 @@
+--- a/vendor/ocaml-lmdb/lmdb_stubs.c	2026-12-15 20:39:18.511452306 -0800
++++ b/vendor/ocaml-lmdb/lmdb_stubs.c	2026-12-15 20:39:18.512763418 -0800
+@@ -175,12 +175,12 @@
+ static inline value hide(void *p)
+ {
+   CAMLassert(((intnat)p & 1) == 0);
+-  return ((intnat)p | 1);
++  return (value)((char *)p + 1);
+ }
+ static inline void *unhide(value v)
+ {
+   CAMLassert(((intnat)v & 1) == 1);
+-  return ((void *)((v) & ~1));
++  return (void *)((char *)v - 1);
+ }
+ 
+ CAMLprim value mdbs_env_create(value unit)
+@@ -239,7 +239,7 @@
+ CAMLprim value mdbs_env_get_maxkeysize(value env)
+ {
+   caml_release_runtime_system();
+-  int ret = Val_int(mdb_env_get_maxkeysize(unhide(env)));
++  value ret = Val_int(mdb_env_get_maxkeysize(unhide(env)));
+   caml_acquire_runtime_system();
+   return ret;
+ }
+@@ -700,7 +700,7 @@
+ CAMLprim value mdbs_cmp(value txn, value dbi, value key, value val)
+ {
+   MDB_val ckey, cval;
+-  int ret;
++  value ret;
+ 
+   mvp_of_ba(&ckey, key);
+   mvp_of_ba(&cval, val);
+@@ -719,7 +719,7 @@
+ CAMLprim value mdbs_dcmp(value txn, value dbi, value key, value val)
+ {
+   MDB_val ckey, cval;
+-  int ret;
++  value ret;
+ 
+   mvp_of_ba(&ckey, key);
+   mvp_of_ba(&cval, val);

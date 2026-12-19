@@ -1,0 +1,59 @@
+(* Like the generator of the default repository's ocaml-system, plus a check
+   that the OCaml found on PATH was built with Fil-C. *)
+let ocaml_version = "5.5.2"
+
+let read_line_of cmd =
+  let file = Filename.temp_file "ocaml-system" ".out" in
+  let ok = Sys.command (cmd ^ " > " ^ Filename.quote file) = 0 in
+  let line =
+    if not ok then None
+    else
+      let ic = open_in file in
+      let r = try Some (input_line ic) with End_of_file -> Some "" in
+      close_in ic;
+      r
+  in
+  Sys.remove file;
+  line
+
+let contains s sub =
+  let n = String.length s and m = String.length sub in
+  let rec go i = i + m <= n && (String.sub s i m = sub || go (i + 1)) in
+  go 0
+
+let () =
+  let ocamlc = Sys.executable_name ^ "c" in
+  if Sys.ocaml_version <> ocaml_version then begin
+    Printf.eprintf
+      "ERROR: The compiler found at %%s has version %%s,\n\
+       and this package requires %%s.\n"
+      ocamlc Sys.ocaml_version ocaml_version;
+    exit 1
+  end;
+  let q = Filename.quote ocamlc in
+  (match read_line_of (q ^ " -config-var bytecomp_c_compiler") with
+   | Some flags when contains flags "-DCAML_FILC" -> ()
+   | _ ->
+     Printf.eprintf
+       "ERROR: The compiler found at %%s was not built with Fil-C.\n\
+        Put the OCaml of a Fil-C release (for example /opt/fil/bin) first in\n\
+        PATH, or use the default repository's ocaml-system instead.\n"
+       ocamlc;
+     exit 1);
+  let libdir =
+    match read_line_of (q ^ " -where") with
+    | Some d -> d
+    | None -> failwith "Bad return from 'ocamlc -where'"
+  in
+  let digest f =
+    if Sys.file_exists f then Digest.to_hex (Digest.file f)
+    else String.make 32 '0'
+  in
+  let graphics = Filename.concat libdir "graphics.cmi" in
+  let oc = open_out "%{_:name}%.config" in
+  Printf.fprintf oc
+    "opam-version: \"2.0\"\n\
+     file-depends: [ [ %%S %%S ] [ %%S %%S ] ]\n\
+     variables { path: %%S }\n"
+    ocamlc (digest ocamlc) graphics (digest graphics) (Filename.dirname ocamlc);
+  close_out oc

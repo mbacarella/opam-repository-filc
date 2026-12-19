@@ -1,0 +1,152 @@
+diff --git a/boot/duneboot.ml b/boot/duneboot.ml
+index db0e40e..11c81f6 100644
+--- a/boot/duneboot.ml
++++ b/boot/duneboot.ml
+@@ -1649,6 +1649,8 @@ module Library = struct
+         | `Gas, _ -> true
+         | `Intel, _ -> false)
+     && is_target_arch ~architecture arch
++    (* Fil-C: no hand-written assembly, it cannot be made memory-safe. *)
++    && false
+   ;;
+ 
+   let keep_c { File_kind.arch; flags = _ } ~architecture =
+@@ -1658,7 +1660,7 @@ module Library = struct
+   let make_c (c : File_kind.c) ~fn ~os_type ~word_size ~ccomp_type =
+     let extra_flags =
+       match fn, ccomp_type, os_type, word_size with
+-      | (fn, _, `Cygwin, _ | fn, _, _, `Thirty_two)
++      | fn, _, _, _
+         when String.starts_with ~prefix:"blake3_" fn ->
+         [ "-DBLAKE3_NO_SSE2"
+         ; "-DBLAKE3_NO_SSE41"
+diff --git a/src/ocaml-blake3-mini/dune b/src/ocaml-blake3-mini/dune
+index 4bd438b..74709c5 100644
+--- a/src/ocaml-blake3-mini/dune
++++ b/src/ocaml-blake3-mini/dune
+@@ -20,7 +20,7 @@
+ (foreign_library
+  (enabled_if
+   (and
+-   (= %{architecture} "amd64")
++   (= %{architecture} "amd64-filc-no-asm")
+    (<> %{os_type} "Cygwin")))
+  (archive_name blake3)
+  (language c)
+@@ -36,7 +36,7 @@
+ (rule
+  (enabled_if
+   (and
+-   (= %{architecture} "amd64")
++   (= %{architecture} "amd64-filc-no-asm")
+    (or
+     (= %{system} "linux")
+     (= %{system} "macosx")
+@@ -53,7 +53,7 @@
+ (rule
+  (enabled_if
+   (and
+-   (= %{architecture} "amd64")
++   (= %{architecture} "amd64-filc-no-asm")
+    (or
+     (= %{system} "linux")
+     (= %{system} "macosx")
+@@ -70,7 +70,7 @@
+ (rule
+  (enabled_if
+   (and
+-   (= %{architecture} "amd64")
++   (= %{architecture} "amd64-filc-no-asm")
+    (or
+     (= %{system} "linux")
+     (= %{system} "macosx")
+@@ -87,7 +87,7 @@
+ (rule
+  (enabled_if
+   (and
+-   (= %{architecture} "amd64")
++   (= %{architecture} "amd64-filc-no-asm")
+    (or
+     (= %{system} "linux")
+     (= %{system} "macosx")
+@@ -106,7 +106,7 @@
+ (rule
+  (enabled_if
+   (and
+-   (= %{architecture} "amd64")
++   (= %{architecture} "amd64-filc-no-asm")
+    (= %{os_type} "Win32")
+    (= %{system} "mingw64")
+    (<> %{ocaml-config:ccomp_type} "msvc")))
+@@ -118,7 +118,7 @@
+ (rule
+  (enabled_if
+   (and
+-   (= %{architecture} "amd64")
++   (= %{architecture} "amd64-filc-no-asm")
+    (= %{os_type} "Win32")
+    (= %{system} "mingw64")
+    (<> %{ocaml-config:ccomp_type} "msvc")))
+@@ -130,7 +130,7 @@
+ (rule
+  (enabled_if
+   (and
+-   (= %{architecture} "amd64")
++   (= %{architecture} "amd64-filc-no-asm")
+    (= %{os_type} "Win32")
+    (= %{system} "mingw64")
+    (<> %{ocaml-config:ccomp_type} "msvc")))
+@@ -142,7 +142,7 @@
+ (rule
+  (enabled_if
+   (and
+-   (= %{architecture} "amd64")
++   (= %{architecture} "amd64-filc-no-asm")
+    (= %{os_type} "Win32")
+    (= %{system} "mingw64")
+    (<> %{ocaml-config:ccomp_type} "msvc")))
+@@ -158,7 +158,7 @@
+ (rule
+  (enabled_if
+   (and
+-   (= %{architecture} "amd64")
++   (= %{architecture} "amd64-filc-no-asm")
+    (= %{os_type} "Win32")
+    (= %{ocaml-config:ccomp_type} "msvc")))
+  (deps blake3_avx2_x86-64_windows_msvc.asm)
+@@ -169,7 +169,7 @@
+ (rule
+  (enabled_if
+   (and
+-   (= %{architecture} "amd64")
++   (= %{architecture} "amd64-filc-no-asm")
+    (= %{os_type} "Win32")
+    (= %{ocaml-config:ccomp_type} "msvc")))
+  (deps blake3_avx512_x86-64_windows_msvc.asm)
+@@ -180,7 +180,7 @@
+ (rule
+  (enabled_if
+   (and
+-   (= %{architecture} "amd64")
++   (= %{architecture} "amd64-filc-no-asm")
+    (= %{os_type} "Win32")
+    (= %{ocaml-config:ccomp_type} "msvc")))
+  (deps blake3_sse2_x86-64_windows_msvc.asm)
+@@ -191,7 +191,7 @@
+ (rule
+  (enabled_if
+   (and
+-   (= %{architecture} "amd64")
++   (= %{architecture} "amd64-filc-no-asm")
+    (= %{os_type} "Win32")
+    (= %{ocaml-config:ccomp_type} "msvc")))
+  (deps blake3_sse41_x86-64_windows_msvc.asm)
+@@ -218,7 +218,7 @@
+   (and
+    (not
+     (and
+-     (= %{architecture} "amd64")
++     (= %{architecture} "amd64-filc-no-asm")
+      (or
+       (= %{os_type} "Win32")
+       (= %{system} "win64")

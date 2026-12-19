@@ -1,0 +1,26 @@
+--- a/src/int_math_stubs.c	2026-12-15 21:42:37.428627307 -0800
++++ b/src/int_math_stubs.c	2026-12-15 21:42:37.430160737 -0800
+@@ -125,9 +125,9 @@
+  */
+ intnat Base_int_math_int_clz_untagged(value v) {
+ #ifdef ARCH_SIXTYFOUR
+-  return __builtin_clzll(v);
++  return __builtin_clzll((uintnat)v);
+ #else
+-  return __builtin_clz(v);
++  return __builtin_clz((uintnat)v);
+ #endif
+ }
+ 
+@@ -149,9 +149,9 @@
+ 
+ intnat Base_int_math_nativeint_clz_unboxed(intnat v) {
+ #ifdef ARCH_SIXTYFOUR
+-  return __builtin_clzll(v);
++  return __builtin_clzll((uintnat)v);
+ #else
+-  return __builtin_clz(v);
++  return __builtin_clz((uintnat)v);
+ #endif
+ }
+ 

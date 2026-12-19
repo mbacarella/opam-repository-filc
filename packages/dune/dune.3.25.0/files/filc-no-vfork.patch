@@ -1,0 +1,17 @@
+diff --git a/otherlibs/stdune/src/spawn_stubs.c b/otherlibs/stdune/src/spawn_stubs.c
+index 9d5fc21..5716567 100644
+--- a/otherlibs/stdune/src/spawn_stubs.c
++++ b/otherlibs/stdune/src/spawn_stubs.c
+@@ -232,6 +232,12 @@ static int __pthread_fchdir(int fd) {
+ #include <pthread.h>
+ #include <signal.h>
+ 
++#if defined(__FILC__)
++/* Fil-C has no vfork: a child sharing the parent's memory would escape
++   its checks. */
++# define vfork fork
++#endif
++
+ /* +-----------------------------------------------------------------+
+    | pipe2                                                           |
+    +-----------------------------------------------------------------+ */
